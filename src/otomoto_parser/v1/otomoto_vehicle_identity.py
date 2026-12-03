@@ -6,11 +6,13 @@ import re
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import Any
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
+
+from ._otomoto_http import open_otomoto
 
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -165,5 +167,5 @@ def _fetch_otomoto_page_html(url: str, options: OtomotoPageRequestOptions) -> st
     if options.cookie_header:
         headers["Cookie"] = options.cookie_header
     request = Request(url, headers=headers, method="GET")
-    with urlopen(request, timeout=options.timeout_s) as response:
+    with open_otomoto(request, timeout=options.timeout_s) as response:
         return response.read().decode("utf-8")

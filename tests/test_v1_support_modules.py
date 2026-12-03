@@ -255,7 +255,7 @@ def test_otomoto_vehicle_identity_helpers_cover_error_and_transport_paths(monkey
         captured["timeout"] = timeout
         return FakeResponse()
 
-    monkeypatch.setattr("otomoto_parser.v1.otomoto_vehicle_identity.urlopen", fake_urlopen)
+    monkeypatch.setattr("otomoto_parser.v1.otomoto_vehicle_identity.open_otomoto", fake_urlopen)
     monkeypatch.setattr(
         "otomoto_parser.v1.otomoto_vehicle_identity.extract_otomoto_vehicle_identity_from_html",
         lambda html: "identity",
@@ -266,13 +266,13 @@ def test_otomoto_vehicle_identity_helpers_cover_error_and_transport_paths(monkey
     )
 
     options = OtomotoPageRequestOptions(cookie_header="a=1", timeout_s=12.0)
-    assert _fetch_otomoto_page_html("https://example.invalid/listing", options).startswith("<script")
-    assert captured["url"] == "https://example.invalid/listing"
+    assert _fetch_otomoto_page_html("https://www.otomoto.pl/listing", options).startswith("<script")
+    assert captured["url"] == "https://www.otomoto.pl/listing"
     assert captured["timeout"] == 12.0
     assert captured["headers"]["Cookie"] == "a=1"
 
-    assert fetch_otomoto_vehicle_identity("https://example.invalid/listing", options=options) == "identity"
-    assert fetch_otomoto_listing_page_data("https://example.invalid/listing", options=options) == {"id": "1"}
+    assert fetch_otomoto_vehicle_identity("https://www.otomoto.pl/listing", options=options) == "identity"
+    assert fetch_otomoto_listing_page_data("https://www.otomoto.pl/listing", options=options) == {"id": "1"}
 
 
 def test_main_modules_execute_entrypoints(monkeypatch: pytest.MonkeyPatch) -> None:

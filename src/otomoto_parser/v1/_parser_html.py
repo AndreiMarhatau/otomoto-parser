@@ -4,15 +4,16 @@ import json
 import re
 from typing import Any, Iterable
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
+from ._otomoto_http import open_otomoto
 from ._parser_common import GRAPHQL_ENDPOINT, LOGGER, _normalize_start_url, _url_with_page
 from ._parser_retry import RetryPolicy, _with_retry
 
 
 def _post_graphql(payload: dict, headers: dict[str, str], timeout_s: float) -> dict:
     request = Request(GRAPHQL_ENDPOINT, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
-    with urlopen(request, timeout=timeout_s) as response:
+    with open_otomoto(request, timeout=timeout_s) as response:
         parsed = json.loads(response.read().decode("utf-8"))
     if "errors" in parsed:
         raise RuntimeError(f"GraphQL errors: {parsed['errors']}")
@@ -100,7 +101,7 @@ def _extract_next_data(html: str) -> dict[str, Any] | None:
 
 
 def _fetch_page_text(url: str, headers: dict[str, str], timeout_s: float) -> str:
-    with urlopen(Request(url, headers=headers, method="GET"), timeout=timeout_s) as response:
+    with open_otomoto(Request(url, headers=headers, method="GET"), timeout=timeout_s) as response:
         return response.read().decode("utf-8")
 
 
